@@ -10,7 +10,8 @@ if [ -f "$root/.claude/skills/codetrial-review/commit-sizes.py" ] \
     && [ "$(git rev-parse --is-shallow-repository)" = false ] \
     && git rev-parse --verify 'HEAD^' > /dev/null 2>&1; then
     python3 "$root/scripts/check-interactive-review.py" mark --base 'HEAD^' || {
-        [ "$status" -ne 0 ] || status=$?
+        mark_status=$?
+        [ "$status" -ne 0 ] || status=$mark_status
     }
 fi
 exit "$status"
