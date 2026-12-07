@@ -520,18 +520,22 @@ test("an expanded Example drawing turns Jim's stage into the compact card over t
         page
           .locator("#jim-stage")
           .evaluate((node) => node.classList.contains("compact"));
-      // Whether the element at the centre of `selector` is inside it.
-      const onTop = (selector) =>
-        page.evaluate((selector) => {
-          const node = document.querySelector(selector);
-          const box = node.getBoundingClientRect();
-          return node.contains(
-            document.elementFromPoint(
-              box.x + box.width / 2,
-              box.y + box.height / 2,
-            ),
-          );
-        }, selector);
+      // Wait for the browser to hit-test the updated layout.
+      const waitOnTop = (selector) =>
+        page.waitForFunction(
+          (selector) => {
+            const node = document.querySelector(selector);
+            const box = node.getBoundingClientRect();
+            return node.contains(
+              document.elementFromPoint(
+                box.x + box.width / 2,
+                box.y + box.height / 2,
+              ),
+            );
+          },
+          selector,
+          { timeout: 5_000 },
+        );
       assert.equal(await compact(), docked, size);
       // The avatar's mount has no width, which is what stops its drawing, and
       // Hide avatar goes with it; a wide window has both before expanding.
@@ -554,7 +558,7 @@ test("an expanded Example drawing turns Jim's stage into the compact card over t
         true,
         "the stage becomes compact before the expand handler returns",
       );
-      assert.ok(await onTop("#captions-bar"), size);
+      await waitOnTop("#captions-bar");
       assert.deepEqual(await avatar(), [false, false], size);
       // The card's volume slider, under Audio controls, keeps Escape for itself.
       await page
@@ -578,7 +582,7 @@ test("an expanded Example drawing turns Jim's stage into the compact card over t
       await page.evaluate(
         () => (document.querySelector("#audio-playback-notice").hidden = false),
       );
-      assert.ok(await onTop("#resume-audio"), size);
+      await waitOnTop("#resume-audio");
       await page.evaluate(
         () => (document.querySelector("#audio-playback-notice").hidden = true),
       );
